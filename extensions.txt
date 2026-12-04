@@ -32,7 +32,7 @@ docker.docker
 hashicorp.terraform
 # Systemd Helper: unit files, mkosi configs, Podman Quadlet.
 hangxingliu.vscode-systemd-support
-# Unmaintained since 2023; grammars only, so nothing of it executes.
+# Grammars and snippets; its only code, src/extension.js, activates VS Code's built-in HTML language features.
 samuelcolvin.jinjahtml
 tamasfe.even-better-toml
 editorconfig.editorconfig
