@@ -31,7 +31,7 @@ fi
 code_running() {
   case "$(uname -s)" in
   Darwin) pgrep -f '/Visual Studio Code.app/Contents/MacOS/Electron' >/dev/null ;;
-  MINGW* | MSYS* | CYGWIN*) tasklist 2>/dev/null | grep -qi '^Code\.exe' ;;
+  MINGW* | MSYS* | CYGWIN*) tasklist 2>/dev/null | grep -i '^Code\.exe' >/dev/null ;;
   *) pgrep -x code >/dev/null ;;
   esac
 }

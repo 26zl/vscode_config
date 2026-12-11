@@ -546,7 +546,7 @@ db.execute("INSERT INTO ItemTable VALUES (?, ?)", ("workbench.panel.pinnedPanels
 db.execute("INSERT INTO ItemTable VALUES (?, ?)", ("unrelated", "kept"))
 db.commit()
 PY
-if ! VSCODE_STATE_DB="$bar_db" bash "$bar_dir/clean-activitybar.sh" --dry-run | grep -q "hide activity bar: workbench.view.extension.gitlens"; then
+if ! VSCODE_STATE_DB="$bar_db" bash "$bar_dir/clean-activitybar.sh" --dry-run | grep "hide activity bar: workbench.view.extension.gitlens" >/dev/null; then
   echo "fail: clean-activitybar.sh --dry-run did not list the GitLens icon" >&2
   exit 1
 fi
@@ -575,7 +575,7 @@ if ! ls "$bar_dir"/state.vscdb.backup.* >/dev/null 2>&1; then
   echo "fail: clean-activitybar.sh did not back the database up" >&2
   exit 1
 fi
-if ! VSCODE_STATE_DB="$bar_db" bash "$bar_dir/clean-activitybar.sh" | grep -q "already clean"; then
+if ! VSCODE_STATE_DB="$bar_db" bash "$bar_dir/clean-activitybar.sh" | grep "already clean" >/dev/null; then
   echo "fail: clean-activitybar.sh is not idempotent" >&2
   exit 1
 fi

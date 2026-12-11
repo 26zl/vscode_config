@@ -78,7 +78,6 @@
     "ms-python": true,
     "ms-vscode": true,
     "ms-vscode-remote": true,
-    "openai": true,
     "pkief": true,
     "redhat": true,
     "redis": true,

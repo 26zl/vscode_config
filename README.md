@@ -75,7 +75,7 @@ Windows, or for a `--download --platform win32-*` bundle, every role and
 | `security` | Hex editor, LLDB, C/C++, PowerShell, Snyk |
 | `fullstack` | ESLint, Prettier, Tailwind, Vue, Svelte, Playwright, PostgreSQL, Redis, GitHub PRs and Actions, Bitbucket and Jira, Live Server |
 | `windows` | Remote-WSL (Windows-only, so it is not in `core`; roles add it on Windows) |
-| `ai` | Claude Code, ChatGPT/Codex, Continue (local Ollama model) |
+| `ai` | Claude Code, Continue (local Ollama model) |
 | `extras` | Spell checker, icon theme |
 
 Add an id under a group, or open a new one with a `[name]` header — then add
@@ -88,7 +88,7 @@ are verified. The delay covers updates only: a fresh install takes the newest
 release, so check its Marketplace date first or pin it as
 `publisher.name@1.2.3` in `extensions.txt`, which also marks closed-source and
 unmaintained entries. Cloud services need approval on a managed machine:
-`security` sends code to Snyk, `ai` to Anthropic and OpenAI — Continue is the
+`security` sends code to Snyk, `ai` to Anthropic — Continue is the
 local-only alternative. No role includes `ai`.
 
 For a role-specific extension set, use VS Code **Profiles** (gear icon →
