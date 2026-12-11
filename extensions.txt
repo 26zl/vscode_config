@@ -88,9 +88,8 @@ ms-vscode.live-server
 ms-vscode-remote.remote-wsl
 
 [ai]
-# Cloud assistants: closed source, and both need an account.
+# Cloud assistant: closed source, and it needs an account.
 anthropic.claude-code
-openai.chatgpt
 # Continue talks to a local Ollama model; nothing leaves the machine.
 continue.continue
 
