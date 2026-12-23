@@ -144,8 +144,8 @@ lockfile or the scaffold above for a reproducible shared environment.
 ## Offline machines
 
 Build the bundle on a machine with internet and Python 3. It lands in
-`vsix/<platform>/`, which Git ignores, and each run replaces that platform's
-bundle:
+`vsix/<platform>/`, which Git ignores, and each successful run replaces that
+platform's bundle (a failed one leaves the previous bundle untouched):
 
 ```sh
 ./install.sh --download --role sysadmin      # this machine's OS and VS Code
@@ -155,7 +155,7 @@ bundle:
 It takes the same groups and roles and adds every dependency. For each
 extension it picks the newest release that fits the target VS Code, is not a
 pre-release and is at least 5 days old; a pinned `@version` is taken as is.
-Each package must match the Marketplace SHA-256 and signature. Copy this folder,
+Each package must match the Marketplace SHA-256 (a release without one is refused) and signature, and asset links must be https. Copy this folder,
 `vsix/` included, to the offline machine, install VS Code of at least that
 version there, then run:
 

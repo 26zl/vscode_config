@@ -282,7 +282,7 @@ fake_app="$tmp_home/fake-app"
 sign_dir="$fake_app/node_modules.asar.unpacked/@vscode/vsce-sign/bin"
 mkdir -p "$offline_repo" "$sign_dir"
 cp install.sh download-vsix.sh find-python.sh settings.json "$offline_repo/"
-printf '[core]\ntest.tool\ntest.pinned@0.1.0\n' >"$offline_repo/extensions.txt"
+printf '[core]\ntest.tool\ntest.pinned@0.1.0\n[badhttp]\ntest.plain\n[badname]\ntest.evil\n[badsha]\ntest.nosha\n[badmatch]\ntest.mismatch\n' >"$offline_repo/extensions.txt"
 cat >"$sign_dir/vsce-sign" <<'SH'
 #!/bin/sh
 # Accepts a package only when its signature archive says "signed".
@@ -307,8 +307,8 @@ from pathlib import Path
 root, platform = Path(sys.argv[1]), sys.argv[2]
 
 
-def version(ext_id, number, target=None, engine="^1.100.0", days_old=30, prerelease=False, deps=""):
-    assets = root / ext_id / number / (target or "universal")
+def version(ext_id, number, target=None, engine="^1.100.0", days_old=30, prerelease=False, deps="", sha=True, link=None, wrong_sha=False):
+    assets = root / ext_id / number.replace("/", "_") / (target or "universal")
     assets.mkdir(parents=True)
     package = f"{ext_id} {number} {target}".encode()
     (assets / "Microsoft.VisualStudio.Services.VSIXPackage").write_bytes(package)
@@ -317,12 +317,14 @@ def version(ext_id, number, target=None, engine="^1.100.0", days_old=30, prerele
         "Microsoft.VisualStudio.Code.Engine": engine,
         "Microsoft.VisualStudio.Code.PreRelease": str(prerelease).lower(),
         "Microsoft.VisualStudio.Code.ExtensionDependencies": deps,
-        "Microsoft.VisualStudio.Services.VsixSha256": hashlib.sha256(package).hexdigest(),
+        "Microsoft.VisualStudio.Services.VsixSha256": hashlib.sha256(b"other" if wrong_sha else package).hexdigest(),
     }
+    if not sha:
+        del props["Microsoft.VisualStudio.Services.VsixSha256"]
     entry = {
         "version": number,
         "lastUpdated": time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(time.time() - days_old * 86400)),
-        "assetUri": assets.resolve().as_uri(),
+        "assetUri": link or assets.resolve().as_uri(),
         "properties": [{"key": k, "value": v} for k, v in props.items()],
     }
     if target:
@@ -349,6 +351,12 @@ extensions = [
     ),
     extension("test.dep", version("test.dep", "1.0.0")),
     extension("test.pinned", version("test.pinned", "0.2.0"), version("test.pinned", "0.1.0")),
+    # Releases a download must refuse: a plain-http link, a version that is a
+    # path, no checksum and a checksum that does not match.
+    extension("test.plain", version("test.plain", "1.0.0", link="http://127.0.0.1:9/never")),
+    extension("test.evil", version("test.evil", "../../evil")),
+    extension("test.nosha", version("test.nosha", "1.0.0", sha=False)),
+    extension("test.mismatch", version("test.mismatch", "1.0.0", wrong_sha=True)),
 ]
 (root / "extensionquery").write_text(json.dumps({"results": [{"extensions": extensions}]}))
 PY
@@ -376,6 +384,24 @@ if [ -e "$tmp_home/download-home" ]; then
   exit 1
 fi
 echo "ok: install.sh --download picks fitting releases and their dependencies"
+
+# A release that fails a check must fail the whole download and leave the
+# previous bundle in place; a file name or link from the gallery is never trusted.
+for bad in badhttp badname badsha badmatch; do
+  if run_offline_repo "$tmp_home/download-home" --download --groups "$bad" >/dev/null 2>&1; then
+    echo "fail: --download accepted a release that must be refused ($bad)" >&2
+    exit 1
+  fi
+  if [ "$(cd "$bundle" && LC_ALL=C && printf '%s ' *)" != "$got" ]; then
+    echo "fail: a refused download ($bad) changed the existing bundle" >&2
+    exit 1
+  fi
+done
+if [ -e "$offline_repo/evil" ] || [ -e "$offline_repo/vsix/evil" ] || [ -e "$offline_repo/vsix/$offline_platform.part" ]; then
+  echo "fail: a refused download left files behind" >&2
+  exit 1
+fi
+echo "ok: install.sh --download refuses plain links, unsafe names and bad checksums"
 
 : >"$tmp_home/code-calls"
 run_offline_repo "$tmp_home/offline-home" --offline >/dev/null

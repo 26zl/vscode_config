@@ -16,9 +16,12 @@ import calendar
 import hashlib
 import json
 import os
+import re
+import shutil
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -26,6 +29,21 @@ out, platform, code_version, *wanted = sys.argv[1:]
 gallery = os.environ.get("VSIX_GALLERY", "https://marketplace.visualstudio.com/_apis/public/gallery")
 # Same rule as extensions.autoUpdateDelay: no release younger than 5 days.
 min_age = 5 * 24 * 3600
+# Asset links come from the gallery response; they must be https (or the scheme
+# of a VSIX_GALLERY override), and a redirect may never leave https.
+allowed_schemes = {"https", urllib.parse.urlparse(gallery).scheme}
+# Both end up in file names, so nothing from the network may carry a separator.
+safe_name = re.compile(r"[A-Za-z0-9][A-Za-z0-9._+-]*")
+
+
+class HttpsOnly(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        if urllib.parse.urlparse(newurl).scheme not in allowed_schemes:
+            raise urllib.error.URLError(f"refusing redirect to {newurl.split('?')[0]}")
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+opener = urllib.request.build_opener(HttpsOnly)
 
 
 def ver(text):
@@ -50,7 +68,7 @@ def query(ext_id):
         data=body,
         headers={"Content-Type": "application/json", "Accept": "application/json;api-version=3.0-preview.1"},
     )
-    with urllib.request.urlopen(request, timeout=300) as response:
+    with opener.open(request, timeout=300) as response:
         found = json.load(response)["results"][0]["extensions"]
     return next((e for e in found if f'{e["publisher"]["publisherName"]}.{e["extensionName"]}'.lower() == ext_id), None)
 
@@ -67,14 +85,18 @@ def fits(version, pin):
 
 
 def fetch(url, path):
-    with urllib.request.urlopen(url, timeout=300) as response:
+    if urllib.parse.urlparse(url).scheme not in allowed_schemes:
+        raise ValueError(f"asset link is not https: {url.split('?')[0]}")
+    with opener.open(url, timeout=300) as response:
         path.write_bytes(response.read())
 
 
-target = Path(out)
-target.mkdir(parents=True, exist_ok=True)
-for old in [*target.glob("*.vsix"), *target.glob("*.sigzip")]:
-    old.unlink()
+final = Path(out)
+# Filled beside the old bundle and swapped in at the end, so a failed run
+# leaves the previous bundle whole instead of a half-filled one.
+target = final.with_name(final.name + ".part")
+shutil.rmtree(target, ignore_errors=True)
+target.mkdir(parents=True)
 
 # Entries: (id, pinned version, optional); pack members are optional, as in VS Code.
 queue = [(w.split("@")[0].lower(), w.partition("@")[2], False) for w in wanted]
@@ -101,10 +123,15 @@ while queue:
                 continue
             raise ValueError(reason)
         name = f'{ext_id}-{version["version"]}'
+        if not safe_name.fullmatch(name):
+            raise ValueError(f"unsafe file name {name!r}")
         vsix = target / f"{name}.vsix"
         fetch(version["assetUri"] + "/Microsoft.VisualStudio.Services.VSIXPackage", vsix)
         sha = prop(version, "Microsoft.VisualStudio.Services.VsixSha256").lower()
-        if sha and hashlib.sha256(vsix.read_bytes()).hexdigest() != sha:
+        if not sha:
+            vsix.unlink()
+            raise ValueError("the Marketplace lists no SHA-256 for it")
+        if hashlib.sha256(vsix.read_bytes()).hexdigest() != sha:
             vsix.unlink()
             raise ValueError("checksum does not match the Marketplace")
         try:
@@ -126,6 +153,10 @@ while queue:
             queue.append((dep.strip().lower(), "", pack))
 
 if failed:
+    shutil.rmtree(target, ignore_errors=True)
     sys.exit("failed:\n  " + "\n  ".join(failed))
-print(f"{len(list(target.glob('*.vsix')))} extension(s) in {target}")
+count = len(list(target.glob("*.vsix")))
+shutil.rmtree(final, ignore_errors=True)
+target.rename(final)
+print(f"{count} extension(s) in {final}")
 PY
