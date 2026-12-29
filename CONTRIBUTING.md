@@ -42,9 +42,10 @@ shfmt and lints the workflow with actionlint; every job must pass.
   that `policy.json` locks has to change in both files.
 - `extensions.txt`: add an id under an existing `[group]` or open a new one,
   then add the id, and any extension it depends on, to `extensions.allowed` in
-  `settings.json`, or VS Code refuses the install and `test.sh` fails. Pin
-  closed-source or unmaintained entries as `publisher.name@1.2.3`. Nothing that
-  sends code to a cloud service goes into a role.
+  `settings.json` and `AllowedExtensions` in `policy.json`, or VS Code refuses
+  the install and `test.sh` fails. Pin closed-source or unmaintained entries as
+  `publisher.name@1.2.3`. Nothing that sends code to a cloud service goes into a
+  role.
 - Scripts are bash that must run on Linux, macOS and Git Bash. Check first,
   change later: fail before anything is written, and back up what you replace.
 - The gitleaks, actionlint and shfmt versions in `ci.yml` are updated together
