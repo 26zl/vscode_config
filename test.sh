@@ -48,32 +48,64 @@ sed -e 's/[[:space:]]*#.*$//' -e 's/[[:space:]]*$//' extensions.txt |
   done
 echo "ok: extensions.txt ids"
 
-# Every publisher in extensions.txt must be allow-listed, or VS Code refuses
-# to install it.
+# Every extension in extensions.txt must be allow-listed by id, or VS Code
+# refuses to install it, and policy.json must lock what settings.json sets.
 "$PYTHON" - <<'PY'
 import json
 import re
 
 raw = open("settings.json", encoding="utf-8").read()
-allowed = {k.lower(): v for k, v in json.loads(re.sub(r"^[ \t]*//.*$", "", raw, flags=re.M))["extensions.allowed"].items()}
+settings = json.loads(re.sub(r"^[ \t]*//.*$", "", raw, flags=re.M))
+allowed = {k.lower(): v for k, v in settings["extensions.allowed"].items()}
 
-ids = set()
+pins = {}
 for line in open("extensions.txt", encoding="utf-8"):
     line = line.split("#", 1)[0].strip()
     if line and not line.startswith("[") and "." in line:
-        ids.add(line.split("@", 1)[0].lower())
-publishers = {ext_id.split(".", 1)[0] for ext_id in ids}
+        ext_id, _, pin = line.partition("@")
+        pins[ext_id.lower()] = pin
 
-# A bare key allows a publisher, a dotted key one extension.
-blocked = sorted(i for i in ids if allowed.get(i.split(".", 1)[0]) is not True and allowed.get(i) is not True)
+
+# "stable" keeps pre-releases out; a list admits only those versions, and
+# VS Code installs the newest of them unless extensions.txt pins one.
+def permitted(ext_id, pin):
+    rule = allowed.get(ext_id)
+    if isinstance(rule, list):
+        return not pin or pin in rule
+    return rule in (True, "stable")
+
+
+blocked = sorted(i for i, pin in pins.items() if not permitted(i, pin))
 if blocked:
     raise SystemExit(f"fail: extensions missing from extensions.allowed: {blocked}")
+print("ok: every extension is allow-listed")
 
-# VS Code resolves Microsoft-published extensions against the org key
-# "microsoft" instead of their ms-* publisher ids.
-if any(p.startswith("ms-") for p in publishers) and allowed.get("microsoft") is not True:
-    raise SystemExit('fail: ms-* publishers require "microsoft": true in extensions.allowed')
-print("ok: every publisher is allow-listed")
+# VS Code ignores all of policy.json on a syntax error, so parse it strictly.
+locks = {
+    "UpdateMode": "update.mode",
+    "TelemetryLevel": "telemetry.telemetryLevel",
+    "EnableFeedback": "telemetry.feedback.enabled",
+    "ExtensionsAutoUpdate": "extensions.autoUpdate",
+    "ExtensionsAutoUpdateDelay": "extensions.autoUpdateDelay",
+    "ChatMCP": "chat.mcp.access",
+    "ChatAgentMode": "chat.agent.enabled",
+    "ChatAgentExtensionTools": "chat.extensionTools.enabled",
+    "ChatToolsAutoApprove": "chat.tools.global.autoApprove",
+    "ChatToolsTerminalEnableAutoApprove": "chat.tools.terminal.enableAutoApprove",
+    "ChatHooks": "chat.useHooks",
+    "ChatPluginsEnabled": "chat.plugins.enabled",
+    "CopilotSessionSync": "chat.sessionSync.enabled",
+    "BrowserChatTools": "workbench.browser.enableChatTools",
+}
+policy = json.load(open("policy.json", encoding="utf-8"))
+# The locked allow-list may be narrower than the one in settings.json, never wider.
+extra = sorted(set(policy.pop("AllowedExtensions")) - set(allowed))
+if extra:
+    raise SystemExit(f"fail: policy.json allows extensions that settings.json does not: {extra}")
+drift = sorted(name for name, value in policy.items() if value != settings.get(locks.get(name)))
+if drift:
+    raise SystemExit(f"fail: policy.json differs from settings.json: {drift}")
+print("ok: policy.json parses and matches settings.json")
 PY
 
 # install.sh must link settings into a sandbox HOME (never the real config)

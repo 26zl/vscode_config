@@ -22,7 +22,7 @@ promise breaks, for example:
 - `install.sh`, `download-vsix.sh` or `install.sh --offline` accepting a
   package whose SHA-256 or Marketplace signature does not match, or touching
   the real user directory before a preflight check has failed.
-- A way past the publisher allow-list (`extensions.allowed`), the 5-day update
+- A way past the extension allow-list (`extensions.allowed`), the 72-hour update
   delay or the restricted-mode defaults in `settings.json`.
 - `clean-settings.sh` or `clean-activitybar.sh` leaving data behind that the
   README says is removed, or corrupting the file or database they edit.

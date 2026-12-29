@@ -5,8 +5,8 @@
 #   ./install.sh --groups all --profile Cybersec  # into a VS Code profile
 #
 # To customise: add an id under a group, or start your own [group] header.
-# Every publisher must also be listed in "extensions.allowed" in settings.json,
-# otherwise VS Code blocks the install.
+# Every id, and any extension it depends on, must also be listed in
+# "extensions.allowed" in settings.json, otherwise VS Code blocks the install.
 #
 # "closed source" marks an extension that ships under a vendor licence with no
 # public source: kept for capability, but it cannot be reviewed before it runs.
@@ -33,6 +33,7 @@ hashicorp.terraform
 # Systemd Helper: unit files, mkosi configs, Podman Quadlet.
 hangxingliu.vscode-systemd-support
 # Grammars and snippets; its only code, src/extension.js, activates VS Code's built-in HTML language features.
+# "extensions.allowed" admits reviewed versions only; read a new release before adding it there.
 samuelcolvin.jinjahtml
 tamasfe.even-better-toml
 editorconfig.editorconfig

@@ -1,0 +1,41 @@
+{
+  "UpdateMode": "default",
+  "TelemetryLevel": "off",
+  "EnableFeedback": false,
+
+  "ExtensionsAutoUpdate": "on",
+  "ExtensionsAutoUpdateDelay": 72,
+  "AllowedExtensions": {
+    "atlassian.atlascode": "stable",
+    "charliermarsh.ruff": "stable",
+    "docker.docker": "stable",
+    "eamodio.gitlens": "stable",
+    "emilast.logfilehighlighter": "stable",
+    "hashicorp.terraform": "stable",
+    "mechatroner.rainbow-csv": "stable",
+    "ms-azuretools.vscode-containers": "stable",
+    "ms-kubernetes-tools.vscode-kubernetes-tools": "stable",
+    "ms-python.python": "stable",
+    "ms-python.vscode-pylance": "stable",
+    "ms-python.debugpy": "stable",
+    "ms-python.vscode-python-envs": "stable",
+    "ms-vscode-remote.remote-ssh": "stable",
+    "ms-vscode-remote.remote-ssh-edit": "stable",
+    "ms-vscode-remote.remote-containers": "stable",
+    "ms-vscode.remote-explorer": "stable",
+    "redhat.ansible": "stable",
+    "redhat.vscode-yaml": "stable",
+    "samuelcolvin.jinjahtml": ["0.20.0"],
+    "usernamehw.errorlens": "stable"
+  },
+
+  "ChatMCP": "none",
+  "ChatAgentMode": false,
+  "ChatAgentExtensionTools": false,
+  "ChatToolsAutoApprove": false,
+  "ChatToolsTerminalEnableAutoApprove": false,
+  "ChatHooks": false,
+  "ChatPluginsEnabled": false,
+  "CopilotSessionSync": false,
+  "BrowserChatTools": false
+}
