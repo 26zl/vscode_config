@@ -6,8 +6,7 @@ tasks and terminals blocked; telemetry, experiments, VS Code's built-in Copilot
 and Cloud Changes, the AI features bundled with GitLens, Ansible and Atlassian,
 format-on-save and Git autofetch are off. Anything
 that applies to a single repo belongs in that repo's `.vscode/settings.json`,
-not here; this `settings.json` is commented section by section and is the
-reference for what is set and why.
+not here.
 
 ## Install
 
@@ -32,22 +31,22 @@ here: extensions keep writing their own keys into the file, and a plain `git pul
 stops whenever upstream changed it. To roll back, remove the installed link or
 copy and rename the backup in that same user directory to `settings.json`.
 
-Files auto-save one second after you stop typing, so VS Code skips
-format-on-save; switch `files.autoSave` to `"onFocusChange"` in a project that
-needs it.
+Files auto-save when the editor loses focus. Local history keeps earlier
+versions, but not of `.env`, key, vault, kubeconfig and Terraform variable or
+state files. Format-on-save is off; turn on `editor.formatOnSave` in a project
+that needs it.
 
 **Windows**: run the scripts from Git Bash, not PowerShell. The NTFS symlink
 needs Developer Mode on or an elevated shell — without it the install stops at
 a preflight check before touching anything and you use `--copy`, which does not
 track the repo, so rerun it after every `git pull`. Ansible stays POSIX-only:
-the `.venv/bin/python` path applies inside WSL or Remote-SSH, not to a local
-Windows workspace.
+use it inside WSL or Remote-SSH, not in a local Windows workspace.
 
 **WSL and Remote-SSH**: the window reads local user settings, but workspace
 extensions run on the remote side and are installed separately — a fresh
-distro or host has none. For SSH, uncomment `remote.SSH.defaultExtensions` to
-seed every new host, and `remote.downloadExtensionsLocally` to fetch them
-locally and push them through the tunnel. For WSL, drive the server CLI:
+distro or host has none. For SSH, set `remote.SSH.defaultExtensions` to seed
+every new host; they are fetched locally and pushed through the tunnel
+(`remote.downloadExtensionsLocally`). For WSL, drive the server CLI:
 
 ```sh
 srv=$(ls -td ~/.vscode-server/bin/*/bin/code-server | head -1)
@@ -79,13 +78,14 @@ Windows, or for a `--download --platform win32-*` bundle, every role and
 | `extras` | Spell checker, icon theme |
 
 Add an id under a group, or open a new one with a `[name]` header — then add
-its publisher to `extensions.allowed` or VS Code refuses the install. `test.sh`
-fails when a publisher is missing, so the mistake surfaces early.
+the id, and any extension it depends on, to `extensions.allowed` or VS Code
+refuses the install. `test.sh` fails when an id from `extensions.txt` is
+missing there, so the mistake surfaces early.
 
-Installs from unlisted publishers are blocked, and updates wait until a release
-is 5 days old, except for VS Code's trusted publishers. Marketplace signatures
-are verified. The delay covers updates only: a fresh install takes the newest
-release, so check its Marketplace date first or pin it as
+Unlisted extensions and pre-releases are blocked, and updates wait until a
+release is 72 hours old, except for VS Code's trusted publishers. Marketplace
+signatures are verified. The delay covers updates only: a fresh install takes
+the newest release, so check its Marketplace date first or pin it as
 `publisher.name@1.2.3` in `extensions.txt`, which also marks closed-source and
 unmaintained entries. Cloud services need approval on a managed machine:
 `security` sends code to Snyk, `ai` to Anthropic — Continue is the
@@ -118,12 +118,15 @@ winget install koalaman.shellcheck     # Windows
 winget install mvdan.shfmt
 ```
 
-`k8s` and `security` also expect `kubectl`, `oc` and `pwsh`. The font is
+`k8s` and `security` also expect `kubectl`, `oc` and `pwsh`; on Linux the
+Kubernetes extension runs `/usr/bin/kubectl` and `/usr/bin/helm`. The font is
 [MesloLGLDZ Nerd Font](https://www.nerdfonts.com/font-downloads).
 
-`ansible-lint` and `ruff` live in the project's `.venv`, where `settings.json`
-points; `bootstrap.sh` creates it — run it in the project, not in this repo.
-For a new Ansible or Terraform project use
+`ansible-lint` lives in the project's `.venv`: choose that interpreter with
+*Ansible: Select Python Environment* if the Python extension has not already.
+The editor runs the Ruff bundled with its extension, and terminals do not
+activate `.venv` on their own. `bootstrap.sh` creates it — run it in the
+project, not in this repo. For a new Ansible or Terraform project use
 [project-scaffolds](https://github.com/26zl/project-scaffolds) instead: it lays
 out the whole project with hash-locked dependencies, verified collections and
 CI, and its generated `.vscode/` files match this configuration.
@@ -167,8 +170,9 @@ VSIX installs skip VS Code's own signature check, so `--offline` first verifies
 every package with the `vsce-sign` binary shipped inside VS Code (set
 `VSCE_SIGN` if it is not found). A failure stops it before anything changes;
 otherwise it links the settings and installs the whole bundle without contacting
-the Marketplace. Update checks and schema downloads fail quietly offline; the
-*Restricted egress* lines in `settings.json` turn the schema downloads off.
+the Marketplace. Update checks fail quietly offline. JSON and YAML schema
+downloads are off; `"evenBetterToml.schema.enabled": false` stops the TOML ones
+too.
 
 For the project `.venv`, download wheels on a machine with the same OS and
 Python version (add `pytest` for `python` or `all`, and `-r requirements.txt`
@@ -195,9 +199,9 @@ the file is staged, so `git status` can list it as modified while `git add`
 stages nothing; `./clean-settings.sh` strips the same keys from the file itself.
 `test.sh` and CI reject those keys in the index and home paths anywhere; the
 path check runs last, since an extension may rewrite the file in the meantime.
-Keep comments in `settings.json` on their own lines, not after values, or the
-test complains. `test.sh`, `clean-settings.sh` and `clean-activitybar.sh` need
-a Python 3 (`python3`, `python`, then `py -3`).
+`settings.json` carries no comments; say why a setting changed in the commit
+message. `test.sh`, `clean-settings.sh` and `clean-activitybar.sh` need a
+Python 3 (`python3`, `python`, then `py -3`).
 
 CI runs the self-check on Ubuntu, macOS and Windows, scans history with
 gitleaks, lints the workflow with actionlint and checks shell formatting with
@@ -214,24 +218,40 @@ Snyk's CLI path to every machine, and it skips the machine-scoped Ansible and
 setting or policy removes Sync or sign-in from VS Code; `clean-activitybar.sh`
 hides their Accounts menu, and `chat.disableAIFeatures` with the Cloud Changes
 keys in `settings.json` remove the built-in Copilot and its sign-in prompts.
-On a managed machine the allow-list, update delay, telemetry level and agent
-mode can be enforced with VS Code's policies (`policies/VSCode.admx` in the
-install directory for the Windows registry key
-`Software\Policies\Microsoft\VSCode`, a configuration profile on macOS,
-`/etc/vscode/policy.json` on Linux).
 
-Extension updates install automatically once a release is 5 days old. The
+Extension updates install automatically once a release is 72 hours old. The
 manual Update button bypasses that — check the "Last updated" date first.
+
+## Managed machines
+
+Users can change every value in `settings.json`, and a repo's
+`.vscode/settings.json` can override many of them; neither can change a VS Code
+policy. `policy.json` locks 15 of the settings on Linux, among them the
+allow-list, update delay, telemetry, MCP servers and agent mode:
+
+```sh
+sudo install -D -m 644 -o root -g root policy.json /etc/vscode/policy.json
+```
+
+Restart VS Code and run *Developer: Policy Diagnostics* to see that the locks
+are active. The policy's allow-list overrides the one in `settings.json` and is
+narrower on purpose: add the ids a machine needs before running `install.sh`
+there, since it leaves out part of `[core]` too. VS Code ignores the whole file
+on a syntax error, so `test.sh` parses it and compares it with `settings.json`.
+Windows takes the same policies from the registry (`policies/VSCode.admx` in the
+install directory, key `Software\Policies\Microsoft\VSCode`), macOS from a
+configuration profile.
 
 ## Files
 
 | File | What |
 | --- | --- |
-| `settings.json` | User settings, commented and sectioned |
+| `settings.json` | User settings, grouped by topic |
+| `policy.json` | Locks 15 of the settings on a managed Linux machine |
 | `extensions.txt` | Extensions, split into selectable `[groups]` |
 | `install.sh` | Symlinks the config and installs extensions, online or from a VSIX bundle |
 | `download-vsix.sh` | Fetches signed VSIX packages and dependencies for `install.sh --download` |
-| `test.sh` | Self-check: settings, groups, installer, offline bundle, allow-list, machine paths |
+| `test.sh` | Self-check: settings, policy, groups, installer, offline bundle, allow-list, machine paths |
 | `clean-settings.sh` | Strips machine-specific keys extensions write into `settings.json` |
 | `clean-activitybar.sh` | Hides the activity bar icons and panel tabs a sysadmin does not need |
 | `bootstrap.sh` | Creates a project `.venv` and reports missing system tools |

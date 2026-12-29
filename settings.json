@@ -1,97 +1,112 @@
 {
-  // Safe-by-default VS Code user settings: cloned code never runs or reformats
-  // on its own.
-  // Project specifics belong in each repo's .vscode/settings.json, not here.
-  // Safety-relevant defaults are spelled out even when they match VS Code's.
-
-  // Security and workspace trust
-  // Untrusted folders open with automatic tasks and terminals blocked.
   "security.workspace.trust.enabled": true,
-  "security.workspace.trust.startupPrompt": "once",
+  "security.workspace.trust.startupPrompt": "never",
+  "security.workspace.trust.banner": "always",
   "security.workspace.trust.emptyWindow": false,
   "security.workspace.trust.untrustedFiles": "newWindow",
-  // A cloned repo must never auto-run its own tasks.
+  "security.promptForLocalFileProtocolHandling": true,
+  "security.promptForRemoteFileProtocolHandling": true,
+  "security.restrictUNCAccess": true,
+  "workbench.trustedDomains.promptInTrustedWorkspace": true,
+  "http.proxyStrictSSL": true,
+  "http.systemCertificates": true,
   "task.allowAutomaticTasks": "off",
   "terminal.integrated.allowInUntrustedWorkspace": false,
 
-  // Privacy and predictability
   "telemetry.telemetryLevel": "off",
-  // Covers all Red Hat extensions (Ansible, YAML, ...).
+  "telemetry.feedback.enabled": false,
   "redhat.telemetry.enabled": false,
+  "docker.lsp.telemetry": "off",
+  "docker.lsp.experimental.vulnerabilityScanning": false,
   "gitlens.telemetry.enabled": false,
   "gitlens.ai.enabled": false,
-  // Cloud Patches go through GitKraken's service; off also drops its sidebar icon.
   "gitlens.cloudPatches.enabled": false,
+  "gitlens.integrations.enabled": false,
+  "gitlens.gitkraken.mcp.autoEnabled": false,
   "atlascode.rovodev.enabled": false,
-  // No A/B experiments, no online natural-language settings search.
+  "python.experiments.enabled": false,
   "workbench.enableExperiments": false,
   "workbench.settings.enableNaturalLanguageSearch": false,
+  "update.mode": "default",
+  "update.showReleaseNotes": false,
 
-  // Built-in AI and accounts
-  // Hides Copilot chat, the agents views and windows and inline suggestions,
-  // and disables the bundled Copilot extension; the [ai] group is unaffected.
   "chat.disableAIFeatures": true,
-  // Cloud Changes would keep working changes under a GitHub or Microsoft
-  // account; off also ends its sign-in prompts.
+  "chat.mcp.access": "none",
+  "workbench.secondarySideBar.defaultVisibility": "hidden",
   "workbench.cloudChanges.autoResume": "off",
   "workbench.cloudChanges.continueOn": "off",
   "workbench.experimental.cloudChanges.autoStore": "off",
+  "chat.agent.enabled": false,
+  "chat.extensionTools.enabled": false,
+  "chat.tools.global.autoApprove": false,
+  "chat.tools.terminal.enableAutoApprove": false,
+  "chat.useHooks": false,
+  "chat.plugins.enabled": false,
+  "chat.mcp.autostart": "never",
+  "chat.sessionSync.enabled": false,
+  "workbench.browser.openLocalhostLinks": false,
+  "workbench.browser.enableChatTools": false,
+  "workbench.browser.enableRemoteProxy": false,
+  "workbench.browser.showInTitleBar": false,
+  "workbench.browser.maxHistoryEntries": 0,
 
-  // Extension supply chain
-  // Updates wait 120 hours (5 days) so a poisoned release can be caught and
-  // pulled first; the manual Update button and VS Code's trusted publishers
-  // (Microsoft, GitHub, OpenAI) bypass the delay.
   "extensions.autoUpdate": "on",
-  "extensions.autoUpdateDelay": 120,
+  "extensions.autoUpdateDelay": 72,
   "extensions.autoCheckUpdates": true,
-  // Marketplace signature check, CLI installs included.
   "extensions.verifySignature": true,
-  // Install allow-list: a bare key is a publisher, a dotted key one extension;
-  // anything not listed is blocked. Microsoft publishers match the org key
-  // "microsoft" on Marketplace installs and their ms-* ids on VSIX installs.
+  "extensions.ignoreRecommendations": true,
   "extensions.allowed": {
-    "anthropic": true,
-    "atlassian": true,
-    "bradlc": true,
-    "charliermarsh": true,
-    "continue": true,
-    "davidanson": true,
-    "dbaeumer": true,
-    "docker": true,
-    "eamodio": true,
-    "editorconfig": true,
-    "emilast": true,
-    "esbenp": true,
-    // Only the two GitHub extensions in extensions.txt, so Copilot stays out.
-    "github.vscode-github-actions": true,
-    "github.vscode-pull-request-github": true,
-    "hangxingliu": true,
-    "hashicorp": true,
-    "llvm-vs-code-extensions": true,
-    "mechatroner": true,
-    "microsoft": true,
-    "mkhl": true,
-    "ms-azuretools": true,
-    "ms-kubernetes-tools": true,
-    "ms-ossdata": true,
-    "ms-playwright": true,
-    "ms-python": true,
-    "ms-vscode": true,
-    "ms-vscode-remote": true,
-    "pkief": true,
-    "redhat": true,
-    "redis": true,
-    "samuelcolvin": true,
-    "snyk-security": true,
-    "streetsidesoftware": true,
-    "svelte": true,
-    "tamasfe": true,
-    "timonwong": true,
-    "usernamehw": true,
-    "vue": true
+    "anthropic.claude-code": "stable",
+    "atlassian.atlascode": "stable",
+    "bradlc.vscode-tailwindcss": "stable",
+    "charliermarsh.ruff": "stable",
+    "continue.continue": "stable",
+    "davidanson.vscode-markdownlint": "stable",
+    "dbaeumer.vscode-eslint": "stable",
+    "docker.docker": "stable",
+    "eamodio.gitlens": "stable",
+    "editorconfig.editorconfig": "stable",
+    "emilast.logfilehighlighter": "stable",
+    "esbenp.prettier-vscode": "stable",
+    "github.vscode-github-actions": "stable",
+    "github.vscode-pull-request-github": "stable",
+    "hangxingliu.vscode-systemd-support": "stable",
+    "hashicorp.terraform": "stable",
+    "llvm-vs-code-extensions.lldb-dap": "stable",
+    "mechatroner.rainbow-csv": "stable",
+    "mkhl.shfmt": "stable",
+    "ms-azuretools.vscode-containers": "stable",
+    "ms-kubernetes-tools.vscode-kubernetes-tools": "stable",
+    "ms-ossdata.vscode-pgsql": "stable",
+    "ms-playwright.playwright": "stable",
+    "ms-python.debugpy": "stable",
+    "ms-python.python": "stable",
+    "ms-python.vscode-pylance": "stable",
+    "ms-python.vscode-python-envs": "stable",
+    "ms-vscode-remote.remote-containers": "stable",
+    "ms-vscode-remote.remote-ssh": "stable",
+    "ms-vscode-remote.remote-ssh-edit": "stable",
+    "ms-vscode-remote.remote-wsl": "stable",
+    "ms-vscode.cpptools": "stable",
+    "ms-vscode.hexeditor": "stable",
+    "ms-vscode.live-server": "stable",
+    "ms-vscode.powershell": "stable",
+    "ms-vscode.remote-explorer": "stable",
+    "pkief.material-icon-theme": "stable",
+    "redhat.ansible": "stable",
+    "redhat.vscode-openshift-connector": "stable",
+    "redhat.vscode-redhat-account": "stable",
+    "redhat.vscode-yaml": "stable",
+    "redis.redis-for-vscode": "stable",
+    "samuelcolvin.jinjahtml": ["0.20.0", "0.21.0"],
+    "snyk-security.snyk-vulnerability-scanner": "stable",
+    "streetsidesoftware.code-spell-checker": "stable",
+    "svelte.svelte-vscode": "stable",
+    "tamasfe.even-better-toml": "stable",
+    "timonwong.shellcheck": "stable",
+    "usernamehw.errorlens": "stable",
+    "vue.volar": "stable"
   },
-  // Settings Sync stays off (README); these guard anyone who turns it on, as
-  // machine-bound state must never follow the account.
   "settingsSync.ignoredExtensions": ["snyk-security.snyk-vulnerability-scanner"],
   "settingsSync.ignoredSettings": [
     "snyk.advanced.cliPath",
@@ -101,7 +116,6 @@
     "yaml.disableSchemaDetection"
   ],
 
-  // Editor
   "editor.fontFamily": "'MesloLGLDZ Nerd Font', monospace",
   "editor.fontSize": 14,
   "editor.lineHeight": 22,
@@ -110,51 +124,56 @@
   "editor.stickyScroll.enabled": false,
   "editor.renderLineHighlight": "gutter",
   "editor.renderWhitespace": "selection",
+  "editor.renderControlCharacters": true,
   "editor.rulers": [100],
-  // Keep context visible around the cursor (vim 'scrolloff').
   "editor.cursorSurroundingLines": 8,
   "editor.bracketPairColorization.enabled": true,
   "editor.guides.bracketPairs": true,
   "editor.guides.indentation": true,
   "editor.suggestSelection": "first",
   "editor.acceptSuggestionOnCommitCharacter": false,
-  // Formatting is always an explicit action (Shift+Alt+F) — no surprise diffs
-  // in files owned by other tools or colleagues.
   "editor.formatOnSave": false,
+  "editor.formatOnPaste": false,
+  "editor.formatOnType": false,
+  "editor.codeActionsOnSave": {},
+  "editor.unicodeHighlight.ambiguousCharacters": true,
+  "editor.unicodeHighlight.invisibleCharacters": true,
+  "editor.unicodeHighlight.nonBasicASCII": "inUntrustedWorkspace",
+  "editor.unicodeHighlight.includeComments": true,
+  "editor.unicodeHighlight.includeStrings": true,
 
-  // Diff and merge
-  // Whitespace matters in YAML/Ansible; never hide it in diffs.
   "diffEditor.ignoreTrimWhitespace": false,
-  // Collapse unchanged blocks in large diffs; mark moved lines.
   "diffEditor.hideUnchangedRegions.enabled": true,
   "diffEditor.experimental.showMoves": true,
+  "diffEditor.maxComputationTime": 0,
 
-  // Files
-  // Auto-save one second after you stop typing. Two consequences:
-  // format-on-save never runs for afterDelay saves (use "onFocusChange"
-  // if a project needs it), and linters see half-finished edits.
-  "files.autoSave": "afterDelay",
-  "files.autoSaveDelay": 1000,
+  "files.autoSave": "onFocusChange",
+  "files.hotExit": "off",
   "files.encoding": "utf8",
   "files.eol": "\n",
   "files.trimTrailingWhitespace": true,
   "files.trimFinalNewlines": true,
   "files.insertFinalNewline": true,
+  "files.readonlyFromPermissions": true,
   "files.associations": {
     ".ansible-lint": "yaml",
     ".yamllint": "yaml",
     "ansible-navigator.yml": "yaml",
-    "*.j2": "jinja",
     ".env": "properties",
     ".env.*": "properties",
-    // An extensionless LICENSE is not Markdown; without this, markdownlint
-    // reports it for having no top-level heading. LICENSE.md still is.
+    "*.j2": "jinja",
+    "*.yml.j2": "jinja-yaml",
+    "*.yaml.j2": "jinja-yaml",
+    "*.sh.j2": "jinja-shell",
+    "*.json.j2": "jinja-json",
+    "*.ini.j2": "jinja-properties",
+    "*.conf.j2": "jinja-properties",
+    "*.service.j2": "jinja-systemd",
+    "*.timer.j2": "jinja-systemd",
     "LICENSE": "plaintext",
-    // Sigma detection rules are YAML; HAR captures from devtools are JSON.
     "*.sigma": "yaml",
     "*.har": "json"
   },
-  // Generated/vendored trees: hidden from explorer, search, and file watcher.
   "files.exclude": {
     "**/.venv": true,
     "**/__pycache__": true,
@@ -199,84 +218,106 @@
     "**/.svelte-kit/**": true,
     "**/coverage/**": true
   },
-  // Guard against accidentally editing generated trees while debugging.
-  // Galaxy-installed collections: `ansible-galaxy collection verify` flags any edit.
   "files.readonlyInclude": {
     "**/.venv/**": true,
     "**/.terraform/**": true,
     "**/collections/ansible_collections/**": true
   },
+  "workbench.localHistory.enabled": true,
+  "workbench.localHistory.exclude": {
+    "**/*.tfvars": true,
+    "**/*.tfvars.json": true,
+    "**/*.tfstate": true,
+    "**/*.tfstate.*": true,
+    "**/.env": true,
+    "**/.env.*": true,
+    "**/*.pem": true,
+    "**/*.key": true,
+    "**/*vault*": true,
+    "**/*kubeconfig*": true,
+    "**/.kube/**": true
+  },
 
-  // Search
-  // Case-insensitive until the query contains an uppercase letter.
   "search.smartCase": true,
   "search.showLineNumbers": true,
+  "search.followSymlinks": false,
 
-  // Workbench and explorer
   "workbench.startupEditor": "none",
   "workbench.editor.labelFormat": "short",
   "workbench.editor.enablePreview": false,
-  // Mark tabs that are still dirty during the auto-save delay.
   "workbench.editor.highlightModifiedTabs": true,
   "workbench.tree.enableStickyScroll": false,
   "explorer.compactFolders": false,
 
-  // Terminal
   "terminal.integrated.fontFamily": "MesloLGLDZ Nerd Font",
   "terminal.integrated.fontSize": 14,
   "terminal.integrated.lineHeight": 1.1,
   "terminal.integrated.scrollback": 20000,
   "terminal.integrated.cursorBlinking": true,
   "terminal.integrated.shellIntegration.enabled": true,
+  "terminal.integrated.commandsToSkipShell": ["-workbench.action.terminal.goToRecentDirectory"],
+  "terminal.integrated.shellIntegration.history": 0,
+  "terminal.integrated.enablePersistentSessions": false,
+  "terminal.integrated.persistentSessionReviveProcess": "never",
   "terminal.integrated.gpuAcceleration": "off",
   "terminal.integrated.mouseWheelScrollSensitivity": 3,
-  // Keep VS Code's warning when shell paste protection may not be enough.
   "terminal.integrated.enableMultiLinePasteWarning": "auto",
-  // Warn before closing the window while ssh/top/etc. is still running.
   "terminal.integrated.confirmOnExit": "hasChildProcesses",
-  // No default profile: every OS opens the user's own shell, $SHELL on Linux
-  // and macOS and PowerShell on Windows, as VS Code does out of the box.
-  // Tasks and tools get plain bash, independent of the interactive shell.
+  "terminal.integrated.confirmOnKill": "always",
+  "terminal.integrated.defaultProfile.linux": "zsh",
+  "terminal.integrated.profiles.linux": {
+    "zsh": {
+      "path": ["/usr/bin/zsh", "/bin/zsh", "/usr/local/bin/zsh", "/bin/bash"],
+      "args": ["-l"]
+    }
+  },
   "terminal.integrated.automationProfile.linux": {
     "path": "/bin/bash"
   },
+  "terminal.integrated.defaultProfile.osx": "zsh",
   "terminal.integrated.automationProfile.osx": {
     "path": "/bin/bash"
   },
-  // Windows PowerShell ships with every install, so tasks and tools get a
-  // shell that is there even when PowerShell 7 is not.
+  "terminal.integrated.defaultProfile.windows": "PowerShell",
   "terminal.integrated.automationProfile.windows": {
     "path": "powershell.exe"
   },
 
-  // Git and source control
-  "git.confirmSync": false,
-  // Staging stays explicit: smart commit also stages untracked files, and its
-  // "Always" prompt would switch that on for every linked machine.
+  "git.confirmSync": true,
   "git.enableSmartCommit": false,
   "git.suggestSmartCommit": false,
-  // No background network traffic without asking.
   "git.autofetch": false,
   "git.allowForcePush": false,
-  // Prompt before committing straight to a protected branch.
+  "git.allowNoVerifyCommit": false,
+  "git.terminalAuthentication": false,
   "git.branchProtection": ["main", "master"],
   "git.branchProtectionPrompt": "alwaysPrompt",
-  // Drop remote-tracking refs that no longer exist upstream.
   "git.pruneOnFetch": true,
-  // Conventional commit-message lengths: 50 subject / 72 body.
+  "github.gitAuthentication": false,
+  "github.branchProtection": false,
   "[scminput]": {
     "editor.rulers": [50, 72]
   },
 
-  // Python
+  "npm.autoDetect": "off",
+  "npm.fetchOnlinePackageInfo": false,
+  "gulp.autoDetect": "off",
+  "grunt.autoDetect": "off",
+  "jake.autoDetect": "off",
+
+  "remote.autoForwardPorts": false,
+  "remote.downloadExtensionsLocally": true,
+  "remote.SSH.remoteServerListenOnSocket": true,
+
   "python.terminal.useEnvFile": false,
+  "python.terminal.activateEnvironment": false,
+  "python.testing.autoTestDiscoverOnSaveEnabled": false,
   "python.analysis.typeCheckingMode": "basic",
   "python.analysis.autoImportCompletions": true,
-  "python-envs.terminal.autoActivationType": "command",
+  "python-envs.terminal.autoActivationType": "off",
   "python-envs.alwaysUseUv": false,
-  // POSIX layout on purpose: ansible-core has no Windows control node, so on
-  // Windows this applies inside WSL or a Remote-SSH window, never locally.
-  "ansible.python.interpreterPath": "${workspaceFolder}/.venv/bin/python",
+  "ruff.importStrategy": "useBundled",
+  "ansible.python.interpreterPath": "",
   "ansible.ansible.path": "ansible",
   "ansible.ansibleNavigator.path": "ansible-navigator",
   "ansible.ansible.reuseTerminal": true,
@@ -284,38 +325,35 @@
   "ansible.validation.enabled": true,
   "ansible.validation.lint.enabled": true,
   "ansible.validation.lint.path": "ansible-lint",
-  // Lint fixes rewrite files; keep them a deliberate action.
   "ansible.validation.lint.autoFixOnSave": false,
   "ansible.completion.provideRedirectModules": true,
   "ansible.completion.provideModuleOptionAliases": true,
   "ansible.executionEnvironment.enabled": false,
   "ansible.executionEnvironment.containerEngine": "podman",
   "ansible.executionEnvironment.pull.policy": "missing",
-  // No cloud AI suggestions from the Ansible extension.
   "ansible.lightspeed.enabled": false,
+  "ansible.lightspeed.suggestions.enabled": false,
 
-  // YAML
-  // The YAML extension writes its own yaml.disableSchemaDetection list for
-  // Docker DX and GitHub Actions files; clean-settings.sh keeps it out of Git.
-  // Silence "unresolved tag" noise: Ansible !vault/!unsafe, GitLab !reference.
+  "terraform.experimentalFeatures.validateOnSave": false,
+  "vs-kubernetes": {
+    "vs-kubernetes.kubectlVersioning": "user-provided",
+    "vs-kubernetes.ignore-recommendations": true
+  },
+  "vscode-kubernetes.kubectl-path-linux": "/usr/bin/kubectl",
+  "vscode-kubernetes.helm-path-linux": "/usr/bin/helm",
+
+  "json.schemaDownload.enable": false,
+  "yaml.schemaStore.enable": false,
+  "yaml.kubernetesCRDStore.enable": false,
   "yaml.customTags": [
     "!vault scalar",
     "!unsafe scalar",
     "!reference sequence"
   ],
 
-  // Shell
-  // Follow source'd files so functions and variables resolve across scripts.
   "shellcheck.customArgs": ["-x"],
-
-  // Web and full stack
-  // Keep imports correct when files are moved or renamed.
   "js/ts.updateImportsOnFileMove.enabled": "always",
 
-  // Per-language overrides
-  // Sticky scroll and 2-space tab stops keep deep YAML indentation readable.
-  // Values are string tokens, so quick suggestions must include strings, and
-  // word-based items are off so only the language server's suggestions show.
   "[ansible][yaml]": {
     "editor.insertSpaces": true,
     "editor.tabSize": 2,
@@ -344,7 +382,6 @@
     "editor.formatOnSave": false,
     "editor.defaultFormatter": "mkhl.shfmt"
   },
-  // Prettier is in the opt-in full stack group in extensions.txt.
   "[typescript]": {
     "editor.insertSpaces": true,
     "editor.tabSize": 2,
@@ -424,28 +461,7 @@
   "[terraform-vars]": {
     "editor.defaultFormatter": "hashicorp.terraform"
   },
-  // Trailing double-space is a hard line break in Markdown; don't trim it.
   "[markdown]": {
     "files.trimTrailingWhitespace": false
   }
-
-  // Opt-in extras
-  // Offline or locked-down servers — fetch extensions locally, push over SSH:
-  // "remote.downloadExtensionsLocally": true,
-  // Restricted egress — no schema downloads from schemastore.org:
-  // "yaml.schemaStore.enable": false,
-  // "evenBetterToml.schema.enabled": false,
-  // "json.schemaDownload.enable": false,
-  // Auto-install core tooling on every SSH remote:
-  // "remote.SSH.defaultExtensions": ["timonwong.shellcheck", "redhat.ansible"],
-  // Podman instead of Docker for Dev Containers and Container Tools
-  // (unset = auto-detect, which picks the running Docker engine):
-  // "dev.containers.dockerPath": "podman",
-  // "containers.containerClient": "com.microsoft.visualstudio.containers.podman",
-  // No prompts to install a repository's recommended extensions:
-  // "extensions.ignoreRecommendations": true,
-  // Analysing unknown code — stop hiding generated trees:
-  // "files.exclude": {},
-  // Fully manual extension updates, stricter than the 120-hour delay:
-  // "extensions.autoUpdate": "off"
 }

@@ -27,7 +27,7 @@ from pathlib import Path
 
 out, platform, code_version, *wanted = sys.argv[1:]
 gallery = os.environ.get("VSIX_GALLERY", "https://marketplace.visualstudio.com/_apis/public/gallery")
-# Same rule as extensions.autoUpdateDelay: no release younger than 5 days.
+# No release younger than 5 days, stricter than extensions.autoUpdateDelay.
 min_age = 5 * 24 * 3600
 # Asset links come from the gallery response; they must be https (or the scheme
 # of a VSIX_GALLERY override), and a redirect may never leave https.
