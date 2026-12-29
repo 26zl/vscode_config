@@ -87,6 +87,7 @@ locks = {
     "EnableFeedback": "telemetry.feedback.enabled",
     "ExtensionsAutoUpdate": "extensions.autoUpdate",
     "ExtensionsAutoUpdateDelay": "extensions.autoUpdateDelay",
+    "AllowedExtensions": "extensions.allowed",
     "ChatMCP": "chat.mcp.access",
     "ChatAgentMode": "chat.agent.enabled",
     "ChatAgentExtensionTools": "chat.extensionTools.enabled",
@@ -98,11 +99,8 @@ locks = {
     "BrowserChatTools": "workbench.browser.enableChatTools",
 }
 policy = json.load(open("policy.json", encoding="utf-8"))
-# The locked allow-list may be narrower than the one in settings.json, never wider.
-extra = sorted(set(policy.pop("AllowedExtensions")) - set(allowed))
-if extra:
-    raise SystemExit(f"fail: policy.json allows extensions that settings.json does not: {extra}")
-drift = sorted(name for name, value in policy.items() if value != settings.get(locks.get(name)))
+locked = {name: settings.get(key) for name, key in locks.items()}
+drift = sorted(name for name in policy.keys() | locked.keys() if policy.get(name) != locked.get(name))
 if drift:
     raise SystemExit(f"fail: policy.json differs from settings.json: {drift}")
 print("ok: policy.json parses and matches settings.json")

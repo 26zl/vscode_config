@@ -78,9 +78,10 @@ Windows, or for a `--download --platform win32-*` bundle, every role and
 | `extras` | Spell checker, icon theme |
 
 Add an id under a group, or open a new one with a `[name]` header — then add
-the id, and any extension it depends on, to `extensions.allowed` or VS Code
-refuses the install. `test.sh` fails when an id from `extensions.txt` is
-missing there, so the mistake surfaces early.
+the id, and any extension it depends on, to `extensions.allowed` in
+`settings.json` and `AllowedExtensions` in `policy.json`, or VS Code refuses the
+install. `test.sh` fails when an id is missing or the two lists differ, so the
+mistake surfaces early.
 
 Unlisted extensions and pre-releases are blocked, and updates wait until a
 release is 72 hours old, except for VS Code's trusted publishers. Marketplace
@@ -234,10 +235,11 @@ sudo install -D -m 644 -o root -g root policy.json /etc/vscode/policy.json
 ```
 
 Restart VS Code and run *Developer: Policy Diagnostics* to see that the locks
-are active. The policy's allow-list overrides the one in `settings.json` and is
-narrower on purpose: add the ids a machine needs before running `install.sh`
-there, since it leaves out part of `[core]` too. VS Code ignores the whole file
-on a syntax error, so `test.sh` parses it and compares it with `settings.json`.
+are active. The policy allows the same extensions as `settings.json`, so it fits
+every group and role; remove the ids a machine should not have from the installed
+copy, such as Snyk and the `ai` group where cloud services are not approved. VS
+Code ignores the whole file on a syntax error, so `test.sh` parses it and
+compares it with `settings.json`.
 Windows takes the same policies from the registry (`policies/VSCode.admx` in the
 install directory, key `Software\Policies\Microsoft\VSCode`), macOS from a
 configuration profile.
